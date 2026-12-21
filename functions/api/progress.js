@@ -2,7 +2,7 @@
 // Saves the signed-in student's merged progress. The client merges local
 // and remote before calling; the server validates and stores.
 
-import { json, getSession, safeParseProgress } from "./_lib.js";
+import { json, getSession, safeParseProgress, MAX_PROGRESS_BYTES } from "./_lib.js";
 
 export async function onRequestPut(context) {
   const { request, env } = context;
@@ -10,7 +10,7 @@ export async function onRequestPut(context) {
   if (!session) return json({ error: "not signed in" }, 401);
 
   const raw = await request.text();
-  if (raw.length > 8192) return json({ error: "progress too large" }, 413);
+  if (raw.length > MAX_PROGRESS_BYTES) return json({ error: "progress too large" }, 413);
 
   const progress = safeParseProgress(raw);
   await env.DB.prepare("UPDATE users SET progress = ?1 WHERE id = ?2")

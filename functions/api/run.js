@@ -8,6 +8,8 @@
 // outgrows polite use of the shared service we can point this one file at
 // a self-hosted playground backend without touching any page.
 
+import { sameOrigin } from "./_lib.js";
+
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -20,6 +22,12 @@ const EDITIONS = new Set(["2015", "2018", "2021", "2024"]);
 
 export async function onRequestPost(context) {
   const { request } = context;
+
+  // The playground is a shared community service; only our own pages may
+  // send it code under our User-Agent.
+  if (!sameOrigin(request)) {
+    return json({ error: "run snippets from rustyschool.com" }, 403);
+  }
 
   let body;
   try {

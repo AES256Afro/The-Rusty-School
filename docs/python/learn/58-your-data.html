@@ -86,8 +86,8 @@ def ask_about_document(document_text, question):
     &quot;&quot;&quot;Answer a question using a document pasted straight into the prompt.&quot;&quot;&quot;
     import anthropic                      # imported here so the demo line below runs
     client = anthropic.Anthropic()
-    return client.messages.create(
-        model=&quot;claude-sonnet-5&quot;,
+    response = client.messages.create(
+        model=&quot;claude-sonnet-5-5&quot;,
         max_tokens=1024,
         system=&quot;Answer using ONLY the provided document. If the answer is not &quot;
                &quot;in it, say so plainly. Do not use outside knowledge.&quot;,
@@ -95,7 +95,8 @@ def ask_about_document(document_text, question):
             &quot;role&quot;: &quot;user&quot;,
             &quot;content&quot;: f&quot;Document:\n\n{document_text}\n\n---\n\nQuestion: {question}&quot;,
         }],
-    ).content[0].text
+    )
+    return &quot;&quot;.join(b.text for b in response.content if b.type == &quot;text&quot;)
 
 
 # notes = Path(&quot;meeting_notes.txt&quot;).read_text(encoding=&quot;utf-8&quot;)

@@ -111,12 +111,12 @@ def chat():
 
         # 2. Send the WHOLE history and get a reply
         response = client.messages.create(
-            model=&quot;claude-sonnet-5&quot;,
+            model=&quot;claude-sonnet-5-5&quot;,
             max_tokens=1024,
             system=SYSTEM,
             messages=messages,
         )
-        reply = response.content[0].text
+        reply = &quot;&quot;.join(b.text for b in response.content if b.type == &quot;text&quot;)
 
         # 3. Add the assistant&#x27;s turn to the history, so the next call remembers it
         messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: reply})
@@ -241,10 +241,11 @@ def chat():
             print(&quot;Jarvis: Saved. Until next time.&quot;)
             break
         messages.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: text})
-        reply = client.messages.create(
-            model=&quot;claude-sonnet-5&quot;, max_tokens=1024,
+        response = client.messages.create(
+            model=&quot;claude-sonnet-5-5&quot;, max_tokens=1024,
             system=SYSTEM, messages=messages,
-        ).content[0].text
+        )
+        reply = &quot;&quot;.join(b.text for b in response.content if b.type == &quot;text&quot;)
         messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: reply})
         print(f&quot;Jarvis: {reply}\n&quot;)
 

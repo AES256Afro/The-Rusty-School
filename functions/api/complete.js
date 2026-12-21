@@ -4,7 +4,8 @@
 // exactly once per lesson (the site remembers what it already reported),
 // and users with Do Not Track enabled are never counted.
 
-const LESSON_ID = /^[a-z0-9][a-z0-9-]{1,39}$/;
+import { sameOrigin } from "./_lib.js";
+import { LESSON_IDS } from "./_lesson_ids.js";
 
 function json(body, status = 200, headers = {}) {
   return new Response(JSON.stringify(body), {
@@ -20,6 +21,10 @@ export async function onRequestPost(context) {
     return json({ error: "stats not configured" }, 503);
   }
 
+  if (!sameOrigin(request)) {
+    return json({ error: "cross-origin request" }, 403);
+  }
+
   // Honor Do Not Track on the server side as well as the client.
   if ((request.headers.get("DNT") || "") === "1") {
     return json({ ok: true, counted: false });
@@ -32,7 +37,8 @@ export async function onRequestPost(context) {
   } catch {
     // fall through to validation below
   }
-  if (typeof lesson !== "string" || !LESSON_ID.test(lesson)) {
+  // Only ids that exist on the site, so nobody can mint new D1 rows.
+  if (typeof lesson !== "string" || !LESSON_IDS.has(lesson)) {
     return json({ error: "bad lesson id" }, 400);
   }
 

@@ -178,13 +178,13 @@ deactivate'''),
 client = anthropic.Anthropic()   # key from env
 
 r = client.messages.create(
-    model="claude-sonnet-5",
+    model="claude-sonnet-5-5",
     max_tokens=1024,
     system="You are Jarvis.",
     messages=[{"role": "user",
                "content": "Hello"}],
 )
-print(r.content[0].text)'''),
+print("".join(b.text for b in r.content if b.type == "text"))'''),
 
     ("Common dunder methods", '''__init__     build the object
 __repr__     for programmers (debug)

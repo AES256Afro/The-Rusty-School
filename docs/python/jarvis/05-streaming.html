@@ -80,7 +80,7 @@ blank line.</p>
 client = anthropic.Anthropic()
 
 with client.messages.stream(
-    model=&quot;claude-haiku-4-5&quot;,
+    model=&quot;claude-haiku-5-5&quot;,
     max_tokens=1000,
     messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Explain what a variable is, in two sentences.&quot;}],
 ) as stream:
@@ -129,7 +129,7 @@ entire point by showing everything at the end anyway.</p>
 and to read usage numbers off. The stream will assemble it for you.</p>
 
 <pre data-verify="compile"><code>with client.messages.stream(
-    model=&quot;claude-haiku-4-5&quot;,
+    model=&quot;claude-haiku-5-5&quot;,
     max_tokens=1000,
     messages=messages,
 ) as stream:
@@ -155,7 +155,7 @@ feel and the useful metadata, rather than choosing.</p>
 <pre data-verify="compile"><code>import anthropic
 
 client = anthropic.Anthropic()
-MODEL = &quot;claude-haiku-4-5&quot;
+MODEL = &quot;claude-haiku-5-5&quot;
 
 messages = []
 

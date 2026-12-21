@@ -73,18 +73,18 @@
 client = anthropic.Anthropic()
 
 first = client.messages.create(
-    model=&quot;claude-haiku-4-5&quot;,
+    model=&quot;claude-haiku-5-5&quot;,
     max_tokens=100,
     messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;My name is Ada. Remember it.&quot;}],
 )
-print(&quot;1:&quot;, first.content[0].text)
+print(&quot;1:&quot;, &quot;&quot;.join(b.text for b in first.content if b.type == &quot;text&quot;))
 
 second = client.messages.create(
-    model=&quot;claude-haiku-4-5&quot;,
+    model=&quot;claude-haiku-5-5&quot;,
     max_tokens=100,
     messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What is my name?&quot;}],
 )
-print(&quot;2:&quot;, second.content[0].text)</code></pre>
+print(&quot;2:&quot;, &quot;&quot;.join(b.text for b in second.content if b.type == &quot;text&quot;))</code></pre>
 
 <p>It has no idea. Not because it is broken, but because <strong>the API has no
 memory</strong>. Each call is a fresh start. It knows nothing except exactly what you put
@@ -123,7 +123,7 @@ roles: [&#x27;user&#x27;, &#x27;assistant&#x27;, &#x27;user&#x27;]</code></pre>
 <pre data-verify="compile"><code>import anthropic
 
 client = anthropic.Anthropic()
-MODEL = &quot;claude-haiku-4-5&quot;
+MODEL = &quot;claude-haiku-5-5&quot;
 
 # Created ONCE, outside the loop. This list is the memory.
 messages = []
@@ -206,12 +206,12 @@ hidden state to fight. The cost is that a long conversation resends a lot of tok
 
 for turn in (1, 5, 10, 20):
     t = tokens_sent_on_turn(turn)
-    cost = (t / 1_000_000) * 1.00
+    cost = (t / 1_000_000) * 0.10
     print(f&quot;turn {turn:&gt;2}: ~{t:&gt;5} tokens in, ${cost:.6f}&quot;)</code></pre>
-<pre class="out"><code class="nohl">turn  1: ~  120 tokens in, $0.000120
-turn  5: ~  600 tokens in, $0.000600
-turn 10: ~ 1200 tokens in, $0.001200
-turn 20: ~ 2400 tokens in, $0.002400</code></pre>
+<pre class="out"><code class="nohl">turn  1: ~  120 tokens in, $0.000012
+turn  5: ~  600 tokens in, $0.000060
+turn 10: ~ 1200 tokens in, $0.000120
+turn 20: ~ 2400 tokens in, $0.000240</code></pre>
 
 <p>Turn 20 sends twenty times the tokens of turn 1. The words are cheap; the repetition
 is what adds up.</p>

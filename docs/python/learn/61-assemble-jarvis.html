@@ -92,7 +92,7 @@ import os
 load_dotenv()
 
 API_KEY = os.environ.get(&quot;ANTHROPIC_API_KEY&quot;)
-MODEL = &quot;claude-sonnet-5&quot;          # the everyday workhorse (Lesson 54)
+MODEL = &quot;claude-sonnet-5-5&quot;        # the everyday workhorse (Lesson 54)
 MAX_TOKENS = 1024
 
 PERSONA = (
@@ -237,7 +237,7 @@ def get_reply(client, messages):
         # If it did not ask for a tool, this turn is done
         if response.stop_reason != &quot;tool_use&quot;:
             print()
-            return response.content[0].text if response.content else &quot;&quot;
+            return &quot;&quot;.join(b.text for b in response.content if b.type == &quot;text&quot;)
 
         # Otherwise: record the request, run the tools, feed results back, loop
         messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: response.content})

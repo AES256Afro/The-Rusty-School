@@ -94,7 +94,7 @@ jarvis&gt; From book-ideas.md, you listed three: Piranesi, The Dispossessed,
         and something you only wrote down as &quot;the octopus one&quot;.
 
 you&gt; how much have I spent talking to you today?
-jarvis&gt; $0.0143 across 22 messages. Your daily cap is $0.50.</code></pre>
+jarvis&gt; $0.0046 across 22 messages. Your daily cap is $0.50.</code></pre>
 
 <p>Every one of those answers involves a different piece you will build: the third
 needs tools, the second needs your notes, the fourth needs the cost tracker.</p>
@@ -127,15 +127,16 @@ public.</p>
 
 <p>You pay per <em>token</em>, which is roughly three quarters of a word. You pay a small
 amount for what you send and more for what comes back. This build defaults to the
-cheapest current model, <code>claude-haiku-4-5</code>, which is
-<strong>$1 per million tokens in, $5 per million out</strong>.</p>
+cheapest current model, <code>claude-haiku-5-5</code>, which is
+<strong>10 cents per million tokens in, 50 cents per million out</strong> (for prompts
+under 100,000 tokens, which is every prompt in this build).</p>
 
 <p>A chatty back-and-forth message costs a few hundred tokens each way. So:</p>
 
 <pre class="run" data-verify="run"><code># Rough cost of one exchange with a small model.
 # Prices in dollars per MILLION tokens.
-price_in = 1.00
-price_out = 5.00
+price_in = 0.10
+price_out = 0.50
 
 tokens_in = 600     # your message plus the conversation so far
 tokens_out = 300    # its reply
@@ -143,10 +144,10 @@ tokens_out = 300    # its reply
 cost = (tokens_in / 1_000_000) * price_in + (tokens_out / 1_000_000) * price_out
 print(f&quot;one exchange: ${cost:.5f}&quot;)
 print(f&quot;100 exchanges: ${cost * 100:.3f}&quot;)</code></pre>
-<pre class="out"><code class="nohl">one exchange: $0.00210
-100 exchanges: $0.210</code></pre>
+<pre class="out"><code class="nohl">one exchange: $0.00021
+100 exchanges: $0.021</code></pre>
 
-<p>Twenty-one cents for a hundred messages. Working through this entire build, testing
+<p>Two cents for a hundred messages. Working through this entire build, testing
 as you go, will very likely cost you less than a cup of coffee. Chapter 12 adds a hard
 cap so it cannot quietly become more.</p>
 
@@ -157,7 +158,7 @@ cap so it cannot quietly become more.</p>
 <p>There are three you would plausibly use. They are the same API; you change one
 string.</p>
 
-<div class="table-wrap"><table><thead><tr><th>Model</th><th>Price per 1M tokens (in / out)</th><th>Reach for it when</th></tr></thead><tbody><tr><td><code>claude-haiku-4-5</code></td><td>$1 / $5</td><td>Chat, small tools, anything where speed and cost matter. <strong>This build's default.</strong></td></tr><tr><td><code>claude-sonnet-5</code></td><td>$3 / $15</td><td>You want noticeably better reasoning and writing for everyday work</td></tr><tr><td><code>claude-opus-5</code></td><td>$5 / $25</td><td>The hardest problems: long analysis, tricky code, anything you would ask an expert</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Model</th><th>Price per 1M tokens (in / out)</th><th>Reach for it when</th></tr></thead><tbody><tr><td><code>claude-haiku-5-5</code></td><td>$0.10 / $0.50</td><td>Chat, small tools, anything where speed and cost matter. <strong>This build's default.</strong></td></tr><tr><td><code>claude-sonnet-5-5</code></td><td>$2 / $10</td><td>You want noticeably better reasoning and writing for everyday work</td></tr><tr><td><code>claude-opus-5-5</code></td><td>$4 / $20</td><td>The hardest problems: long analysis, tricky code, anything you would ask an expert</td></tr></tbody></table></div>
 
 <p>Starting cheap is not a compromise for a personal assistant, it is the right default.
 You will change one line in chapter 12 and feel the difference immediately if you want

@@ -110,7 +110,7 @@ class Config:
     frozen=True makes it immutable: nothing deep in the program can
     quietly change your spending cap halfway through a session.
     &quot;&quot;&quot;
-    model: str = &quot;claude-haiku-4-5&quot;
+    model: str = &quot;claude-haiku-5-5&quot;
     max_tokens: int = 1000
     keep_pairs: int = 10
     daily_limit_usd: float = 0.50
@@ -136,7 +136,7 @@ try:
     cfg.daily_limit_usd = 999.0
 except Exception as exc:
     print(&quot;cannot be changed at runtime:&quot;, type(exc).__name__)</code></pre>
-<pre class="out"><code class="nohl">model      : claude-haiku-4-5
+<pre class="out"><code class="nohl">model      : claude-haiku-5-5
 daily limit: 0.5
 cannot be changed at runtime: FrozenInstanceError</code></pre>
 
@@ -147,7 +147,7 @@ can change from anywhere are settings you cannot reason about.</p>
 <p><code>from_env</code> means you can try a bigger model for one session without editing
 anything:</p>
 
-<pre class="term"><code class="nohl">JARVIS_MODEL=claude-sonnet-5 jarvis</code></pre>
+<pre class="term"><code class="nohl">JARVIS_MODEL=claude-sonnet-5-5 jarvis</code></pre>
 
 <h2>Command-line arguments</h2>
 
@@ -178,11 +178,11 @@ print(&quot;question:&quot;, &quot; &quot;.join(a.question))
 print(&quot;interactive:&quot;, not a.question)
 
 # interactive with overrides
-b = parse_args([&quot;--fresh&quot;, &quot;--model&quot;, &quot;claude-sonnet-5&quot;])
+b = parse_args([&quot;--fresh&quot;, &quot;--model&quot;, &quot;claude-sonnet-5-5&quot;])
 print(&quot;fresh:&quot;, b.fresh, &quot;| model:&quot;, b.model, &quot;| interactive:&quot;, not b.question)</code></pre>
 <pre class="out"><code class="nohl">question: what time is it?
 interactive: False
-fresh: True | model: claude-sonnet-5 | interactive: True</code></pre>
+fresh: True | model: claude-sonnet-5-5 | interactive: True</code></pre>
 
 <p>The <code>nargs="*"</code> on <code>question</code> is what enables both modes: words
 after the command mean "answer this and exit", nothing means "open an interactive

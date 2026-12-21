@@ -127,7 +127,7 @@ python -m pip install anthropic python-dotenv</code></pre>
 client = anthropic.Anthropic()
 
 response = client.messages.create(
-    model=&quot;claude-opus-5&quot;,
+    model=&quot;claude-opus-5-5&quot;,
     max_tokens=1024,
     messages=[
         {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;In one sentence, what is Python good for?&quot;},
@@ -139,12 +139,12 @@ for block in response.content:
     if block.type == &quot;text&quot;:
         print(block.text)</code></pre>
     <p>Take that apart, because every field matters:</p>
-    <div class="table-wrap"><table><thead><tr><th>Piece</th><th>What it is</th></tr></thead><tbody><tr><td><code>anthropic.Anthropic()</code></td><td>The client. Finds your key in the environment on its own</td></tr><tr><td><code>model="claude-opus-5"</code></td><td>Which model. Opus is the most capable; see the table below</td></tr><tr><td><code>max_tokens=1024</code></td><td>A hard ceiling on the reply length. Required. You pay for what comes back</td></tr><tr><td><code>messages=[...]</code></td><td>The conversation, as a list of role/content dicts</td></tr><tr><td><code>"role": "user"</code></td><td>Who is speaking: <code>user</code> is you, <code>assistant</code> is the model</td></tr><tr><td><code>response.content</code></td><td>A list of blocks; the text lives in blocks of type <code>text</code></td></tr></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Piece</th><th>What it is</th></tr></thead><tbody><tr><td><code>anthropic.Anthropic()</code></td><td>The client. Finds your key in the environment on its own</td></tr><tr><td><code>model="claude-opus-5-5"</code></td><td>Which model. Opus is the most capable of the three; see the table below</td></tr><tr><td><code>max_tokens=1024</code></td><td>A hard ceiling on the reply length. Required. You pay for what comes back</td></tr><tr><td><code>messages=[...]</code></td><td>The conversation, as a list of role/content dicts</td></tr><tr><td><code>"role": "user"</code></td><td>Who is speaking: <code>user</code> is you, <code>assistant</code> is the model</td></tr><tr><td><code>response.content</code></td><td>A list of blocks; the text lives in blocks of type <code>text</code></td></tr></tbody></table></div>
 
     <h2>Choosing a model</h2>
-    <div class="table-wrap"><table><thead><tr><th>Model id</th><th>Best for</th><th>Rough cost per 1M tokens (in / out)</th></tr></thead><tbody><tr><td><code>claude-opus-5</code></td><td>The hardest reasoning, coding, long tasks</td><td>$5 / $25</td></tr><tr><td><code>claude-sonnet-5</code></td><td>The everyday workhorse: fast, cheap, very capable</td><td>$3 / $15</td></tr><tr><td><code>claude-haiku-4-5</code></td><td>Simple, high-volume, latency-sensitive tasks</td><td>$1 / $5</td></tr></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Model id</th><th>Best for</th><th>Rough cost per 1M tokens (in / out)</th></tr></thead><tbody><tr><td><code>claude-opus-5-5</code></td><td>The hardest reasoning, coding, long tasks</td><td>$4 / $20</td></tr><tr><td><code>claude-sonnet-5-5</code></td><td>The everyday workhorse: fast, cheap, very capable</td><td>$2 / $10</td></tr><tr><td><code>claude-haiku-5-5</code></td><td>Simple, high-volume, latency-sensitive tasks</td><td>$0.10 / $0.50</td></tr></tbody></table></div>
     <p>
-      For most of your Jarvis, <code>claude-sonnet-5</code> is the right default: nearly the
+      For most of your Jarvis, <code>claude-sonnet-5-5</code> is the right default: nearly the
       capability of Opus at a fraction of the price and latency. Reach for Opus on genuinely
       hard problems, Haiku for cheap bulk classification. A million tokens is a lot of text, so
       a few dollars of credit goes further than you would think.
@@ -157,14 +157,14 @@ for block in response.content:
 client = anthropic.Anthropic()
 
 response = client.messages.create(
-    model=&quot;claude-sonnet-5&quot;,
+    model=&quot;claude-sonnet-5-5&quot;,
     max_tokens=1024,
     system=&quot;You are Jarvis, a concise and slightly witty assistant. &quot;
            &quot;Answer in at most two sentences. Never invent facts.&quot;,
     messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Should I bring an umbrella?&quot;}],
 )
 
-print(response.content[0].text)</code></pre>
+print(&quot;&quot;.join(b.text for b in response.content if b.type == &quot;text&quot;))</code></pre>
     <p>
       The <code>system</code> parameter sets the assistant's standing instructions: its
       persona, its rules, its constraints. It is separate from the conversation and applies to
@@ -179,11 +179,11 @@ client = anthropic.Anthropic()
 
 try:
     response = client.messages.create(
-        model=&quot;claude-sonnet-5&quot;,
+        model=&quot;claude-sonnet-5-5&quot;,
         max_tokens=1024,
         messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hello&quot;}],
     )
-    print(response.content[0].text)
+    print(&quot;&quot;.join(b.text for b in response.content if b.type == &quot;text&quot;))
 except anthropic.AuthenticationError:
     print(&quot;Your API key is missing or wrong. Check ANTHROPIC_API_KEY.&quot;)
 except anthropic.RateLimitError:
@@ -205,22 +205,22 @@ load_dotenv()
 client = anthropic.Anthropic()
 
 response = client.messages.create(
-    model=&quot;claude-sonnet-5&quot;,
+    model=&quot;claude-sonnet-5-5&quot;,
     max_tokens=500,
     system=&quot;You are a patient teacher. Explain clearly, use one analogy, &quot;
            &quot;and check for the most common misconception at the end.&quot;,
     messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Why is the sky blue?&quot;}],
 )
 
-print(response.content[0].text)</code></pre><p>The moment this prints a real answer is the moment this stops being a course and starts being a thing you built.</p></details></div>
+print(&quot;&quot;.join(b.text for b in response.content if b.type == &quot;text&quot;))</code></pre><p>The moment this prints a real answer is the moment this stops being a course and starts being a thing you built.</p></details></div>
 
     <div class="exercise"><span class="ex-label">Exercise 2</span><h3>Audit for leaks</h3><p>Here is a beginner's first script. Find the three security problems before it ever reaches GitHub.</p><pre data-verify="skip"><code>import anthropic
 
 client = anthropic.Anthropic(api_key=&quot;sk-ant-api03-RealKey123&quot;)
 response = client.messages.create(
-    model=&quot;claude-sonnet-5&quot;, max_tokens=1024,
+    model=&quot;claude-sonnet-5-5&quot;, max_tokens=1024,
     messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: input(&quot;Ask: &quot;)}])
-print(response.content[0].text)</code></pre><details class="solution"><summary>Reveal solution</summary><ol><li><strong>The key is hard-coded.</strong> The moment this is committed, the key is public and git history keeps it forever. Load it from the environment.</li><li><strong>No <code>.gitignore</code> shown,</strong> so even the fix (a <code>.env</code> file) would get committed unless <code>.env</code> is ignored first.</li><li><strong>No error handling and no <code>max_tokens</code> discipline</strong> around user input: a hostile or accidental prompt can run up cost or crash with an unhandled exception.</li></ol><p>The fix is everything in this lesson: environment variable, gitignore, typed exception handling. None of it is hard; all of it is habit.</p></details></div>
+print(&quot;&quot;.join(b.text for b in response.content if b.type == &quot;text&quot;))</code></pre><details class="solution"><summary>Reveal solution</summary><ol><li><strong>The key is hard-coded.</strong> The moment this is committed, the key is public and git history keeps it forever. Load it from the environment.</li><li><strong>No <code>.gitignore</code> shown,</strong> so even the fix (a <code>.env</code> file) would get committed unless <code>.env</code> is ignored first.</li><li><strong>No error handling and no <code>max_tokens</code> discipline</strong> around user input: a hostile or accidental prompt can run up cost or crash with an unhandled exception.</li></ol><p>The fix is everything in this lesson: environment variable, gitignore, typed exception handling. None of it is hard; all of it is habit.</p></details></div>
 
 
     <button class="complete-btn" data-lesson="py-54-first-api-call">Mark lesson complete</button>

@@ -14,12 +14,16 @@ export const STATE_COOKIE = "rusty_oauth_state";
 export const RETURN_COOKIE = "rusty_oauth_from";
 export const SESSION_DAYS = 90;
 
-// A learner who finishes both schools has 188 completions today (28 Rust
-// lessons + 9 projects + 36 dojo puzzles, 68 Python lessons + 10 projects
-// + 37 pit puzzles), and the campus is still growing. The cap exists to
-// bound a malicious payload, not to bound a real student, so it needs
-// obvious headroom above the largest honest total.
+// A learner who finishes the whole campus has about 400 completions today
+// (28 Rust lessons + 9 projects + 36 dojo puzzles, 68 Python lessons +
+// 10 projects + 37 pit puzzles, and 5 ids per Bridge mission x 44), and
+// the campus is still growing. The caps exist to bound a malicious
+// payload, not to bound a real student, so they need obvious headroom
+// above the largest honest total. That learner's progress JSON is about
+// 10 KB; the old 8 KB byte cap silently stopped syncing past roughly half
+// of The Bridge.
 export const MAX_PROGRESS_IDS = 2000;
+export const MAX_PROGRESS_BYTES = 65536;
 
 // Where to send someone after they sign in. An allowlist rather than a
 // free-form return path, so this can never become an open redirect: the
@@ -37,6 +41,21 @@ export function returnKey(value) {
 
 export function returnPath(key) {
   return RETURN_DESTINATIONS[returnKey(key)];
+}
+
+// Browsers always send Origin on a cross-site POST or PUT, so this stops
+// other sites from calling our endpoints from their visitors' browsers.
+// A script can forge the header; this is a fence against casual reuse,
+// not authentication. Comparing against the request's own host keeps
+// production, www, preview deployments and local dev all working.
+export function sameOrigin(request) {
+  const origin = request.headers.get("Origin");
+  if (!origin) return false;
+  try {
+    return new URL(origin).host === new URL(request.url).host;
+  } catch {
+    return false;
+  }
 }
 
 export function json(body, status = 200, headers = {}) {

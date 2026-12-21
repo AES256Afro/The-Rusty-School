@@ -35,7 +35,7 @@ def _ch(**kw):
 # The model the build defaults to. A personal assistant that chats and
 # calls a few small tools does not need the biggest model, and cost is
 # the thing most likely to make a beginner abandon the project.
-MODEL = "claude-haiku-4-5"
+MODEL = "claude-haiku-5-5"
 
 
 # ------------------------------------------------------------------ 1
@@ -84,7 +84,7 @@ jarvis> From book-ideas.md, you listed three: Piranesi, The Dispossessed,
         and something you only wrote down as "the octopus one".
 
 you> how much have I spent talking to you today?
-jarvis> $0.0143 across 22 messages. Your daily cap is $0.50.''')}
+jarvis> $0.0046 across 22 messages. Your daily cap is $0.50.''')}
 
 <p>Every one of those answers involves a different piece you will build: the third
 needs tools, the second needs your notes, the fourth needs the cost tracker.</p>
@@ -126,14 +126,15 @@ public.</p>
 <p>You pay per <em>token</em>, which is roughly three quarters of a word. You pay a small
 amount for what you send and more for what comes back. This build defaults to the
 cheapest current model, <code>{MODEL}</code>, which is
-<strong>$1 per million tokens in, $5 per million out</strong>.</p>
+<strong>10 cents per million tokens in, 50 cents per million out</strong> (for prompts
+under 100,000 tokens, which is every prompt in this build).</p>
 
 <p>A chatty back-and-forth message costs a few hundred tokens each way. So:</p>
 
 {code('''# Rough cost of one exchange with a small model.
 # Prices in dollars per MILLION tokens.
-price_in = 1.00
-price_out = 5.00
+price_in = 0.10
+price_out = 0.50
 
 tokens_in = 600     # your message plus the conversation so far
 tokens_out = 300    # its reply
@@ -141,10 +142,10 @@ tokens_out = 300    # its reply
 cost = (tokens_in / 1_000_000) * price_in + (tokens_out / 1_000_000) * price_out
 print(f"one exchange: ${cost:.5f}")
 print(f"100 exchanges: ${cost * 100:.3f}")''',
-      expect='''one exchange: $0.00210
-100 exchanges: $0.210''')}
+      expect='''one exchange: $0.00021
+100 exchanges: $0.021''')}
 
-<p>Twenty-one cents for a hundred messages. Working through this entire build, testing
+<p>Two cents for a hundred messages. Working through this entire build, testing
 as you go, will very likely cost you less than a cup of coffee. Chapter 12 adds a hard
 cap so it cannot quietly become more.</p>
 
@@ -160,11 +161,11 @@ cap so it cannot quietly become more.</p>
 string.</p>
 
 {table(["Model", "Price per 1M tokens (in / out)", "Reach for it when"],
-       [[f"<code>{MODEL}</code>", "$1 / $5",
+       [[f"<code>{MODEL}</code>", "$0.10 / $0.50",
          "Chat, small tools, anything where speed and cost matter. <strong>This build's default.</strong>"],
-        ["<code>claude-sonnet-5</code>", "$3 / $15",
+        ["<code>claude-sonnet-5-5</code>", "$2 / $10",
          "You want noticeably better reasoning and writing for everyday work"],
-        ["<code>claude-opus-5</code>", "$5 / $25",
+        ["<code>claude-opus-5-5</code>", "$4 / $20",
          "The hardest problems: long analysis, tricky code, anything you would ask an expert"]])}
 
 <p>Starting cheap is not a compromise for a personal assistant, it is the right default.
@@ -537,18 +538,18 @@ chapter 8:</p>
 <p>You now have real token counts, so you can compute what that call actually cost. This
 function is one you will reuse in chapter 12:</p>
 
-{code('''def cost_of(tokens_in, tokens_out, price_in=1.00, price_out=5.00):
+{code('''def cost_of(tokens_in, tokens_out, price_in=0.10, price_out=0.50):
     """Dollar cost of one call. Prices are per million tokens."""
     return (tokens_in / 1_000_000) * price_in + (tokens_out / 1_000_000) * price_out
 
 
 # the numbers printed above
-print(f"that call cost ${cost_of(16, 8):.6f}")
+print(f"that call cost ${cost_of(16, 8):.7f}")
 print(f"a thousand like it: ${cost_of(16, 8) * 1000:.4f}")''',
-      expect='''that call cost $0.000056
-a thousand like it: $0.0560''')}
+      expect='''that call cost $0.0000056
+a thousand like it: $0.0056''')}
 
-<p>Five and a half cents for a thousand short exchanges. This is why the honest answer to
+<p>Half a cent for a thousand short exchanges. This is why the honest answer to
 "can I afford to learn this?" is yes.</p>
 
 <h2>If it went wrong</h2>
@@ -586,14 +587,14 @@ first = client.messages.create(
     max_tokens=100,
     messages=[{"role": "user", "content": "My name is Ada. Remember it."}],
 )
-print("1:", first.content[0].text)
+print("1:", "".join(b.text for b in first.content if b.type == "text"))
 
 second = client.messages.create(
     model="''' + MODEL + '''",
     max_tokens=100,
     messages=[{"role": "user", "content": "What is my name?"}],
 )
-print("2:", second.content[0].text)''', run=False, verify="compile")
+print("2:", "".join(b.text for b in second.content if b.type == "text"))''', run=False, verify="compile")
 
 _MEM_SHAPE = code('''# What you send on turn one
 messages = [
@@ -666,12 +667,12 @@ _GROWTH = code('''def tokens_sent_on_turn(turn, tokens_per_message=120):
 
 for turn in (1, 5, 10, 20):
     t = tokens_sent_on_turn(turn)
-    cost = (t / 1_000_000) * 1.00
+    cost = (t / 1_000_000) * 0.10
     print(f"turn {turn:>2}: ~{t:>5} tokens in, ${cost:.6f}")''',
-    expect='''turn  1: ~  120 tokens in, $0.000120
-turn  5: ~  600 tokens in, $0.000600
-turn 10: ~ 1200 tokens in, $0.001200
-turn 20: ~ 2400 tokens in, $0.002400''')
+    expect='''turn  1: ~  120 tokens in, $0.000012
+turn  5: ~  600 tokens in, $0.000060
+turn 10: ~ 1200 tokens in, $0.000120
+turn 20: ~ 2400 tokens in, $0.000240''')
 
 _TRIM = code('''def trim(messages, keep_pairs=10):
     """Keep only the most recent `keep_pairs` user/assistant exchanges.
@@ -2077,11 +2078,11 @@ print("question:", " ".join(a.question))
 print("interactive:", not a.question)
 
 # interactive with overrides
-b = parse_args(["--fresh", "--model", "claude-sonnet-5"])
+b = parse_args(["--fresh", "--model", "claude-sonnet-5-5"])
 print("fresh:", b.fresh, "| model:", b.model, "| interactive:", not b.question)''',
     expect='''question: what time is it?
 interactive: False
-fresh: True | model: claude-sonnet-5 | interactive: True''')
+fresh: True | model: claude-sonnet-5-5 | interactive: True''')
 
 _PYPROJECT = code('''[project]
 name = "jarvis"
@@ -2141,7 +2142,7 @@ can change from anywhere are settings you cannot reason about.</p>
 <p><code>from_env</code> means you can try a bigger model for one session without editing
 anything:</p>
 
-""" + term('''JARVIS_MODEL=claude-sonnet-5 jarvis''') + """
+""" + term('''JARVIS_MODEL=claude-sonnet-5-5 jarvis''') + """
 
 <h2>Command-line arguments</h2>
 
@@ -2222,15 +2223,15 @@ from datetime import date
 from pathlib import Path
 
 PRICES = {
-    "''' + MODEL + '''": (1.00, 5.00),
-    "claude-sonnet-5": (3.00, 15.00),
-    "claude-opus-5": (5.00, 25.00),
+    "''' + MODEL + '''": (0.10, 0.50),
+    "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-opus-5-5": (4.00, 20.00),
 }
 
 
 def cost_of(model, tokens_in, tokens_out):
     """Dollars for one call. Unknown models are priced as the dearest we know."""
-    price_in, price_out = PRICES.get(model, (5.00, 25.00))
+    price_in, price_out = PRICES.get(model, (4.00, 20.00))
     return (tokens_in / 1_000_000) * price_in + (tokens_out / 1_000_000) * price_out
 
 
@@ -2263,7 +2264,7 @@ class SpendTracker:
         return max(0.0, self.limit - self.spent)
 
 
-t = SpendTracker(limit_usd=0.05, path="demo-spend.json", today=date(2026, 8, 17))
+t = SpendTracker(limit_usd=0.005, path="demo-spend.json", today=date(2026, 8, 17))
 print(f"one call costs ${cost_of("''' + MODEL + '''", 600, 300):.5f}")
 
 for i in range(1, 30):
@@ -2275,9 +2276,9 @@ for i in range(1, 30):
 
 print(f"remaining: ${t.remaining():.4f}")
 Path("demo-spend.json").unlink()''',
-    expect='''one call costs $0.00210
-stopped at call 24: $0.0483 spent, limit $0.05
-remaining: $0.0017''')
+    expect='''one call costs $0.00021
+stopped at call 24: $0.0048 spent, limit $0.005
+remaining: $0.0002''')
 
 _ESTIMATE = code('''# Before an expensive call you can ask the API how many tokens your
 # messages actually are, rather than guessing. This is the ONLY correct
@@ -2298,10 +2299,10 @@ def estimate_worst_case(input_tokens, max_tokens, price_in, price_out):
     return (input_tokens / 1_000_000) * price_in + (max_tokens / 1_000_000) * price_out
 
 
-print(f"${estimate_worst_case(1200, 1000, 1.00, 5.00):.5f} worst case")
-print(f"${estimate_worst_case(1200, 1000, 5.00, 25.00):.5f} on the big model")''',
-    expect='''$0.00620 worst case
-$0.03100 on the big model''')
+print(f"${estimate_worst_case(1200, 1000, 0.10, 0.50):.5f} worst case")
+print(f"${estimate_worst_case(1200, 1000, 4.00, 20.00):.5f} on the big model")''',
+    expect='''$0.00062 worst case
+$0.02480 on the big model''')
 
 _ERRORS = code('''import anthropic
 

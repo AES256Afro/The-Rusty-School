@@ -159,7 +159,7 @@ def ask_with_tools(question):
 
     while True:
         response = client.messages.create(
-            model=&quot;claude-sonnet-5&quot;,
+            model=&quot;claude-sonnet-5-5&quot;,
             max_tokens=1024,
             tools=TOOLS,
             messages=messages,
@@ -167,7 +167,7 @@ def ask_with_tools(question):
 
         # If the model is done (not asking for a tool), we have our answer
         if response.stop_reason != &quot;tool_use&quot;:
-            return response.content[0].text
+            return &quot;&quot;.join(b.text for b in response.content if b.type == &quot;text&quot;)
 
         # Append the model&#x27;s turn (which contains the tool request)
         messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: response.content})

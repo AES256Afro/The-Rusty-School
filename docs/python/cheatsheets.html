@@ -209,13 +209,13 @@ deactivate</code></pre></div>
 client = anthropic.Anthropic()   # key from env
 
 r = client.messages.create(
-    model=&quot;claude-sonnet-5&quot;,
+    model=&quot;claude-sonnet-5-5&quot;,
     max_tokens=1024,
     system=&quot;You are Jarvis.&quot;,
     messages=[{&quot;role&quot;: &quot;user&quot;,
                &quot;content&quot;: &quot;Hello&quot;}],
 )
-print(r.content[0].text)</code></pre></div>
+print(&quot;&quot;.join(b.text for b in r.content if b.type == &quot;text&quot;))</code></pre></div>
       <div class="card"><h3>Common dunder methods</h3><pre><code>__init__     build the object
 __repr__     for programmers (debug)
 __str__      for humans (print)

@@ -74,7 +74,7 @@
 client = anthropic.Anthropic()
 
 with client.messages.stream(
-    model=&quot;claude-sonnet-5&quot;,
+    model=&quot;claude-sonnet-5-5&quot;,
     max_tokens=1024,
     messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Tell me a two-line joke about Python.&quot;}],
 ) as stream:
@@ -98,7 +98,7 @@ client = anthropic.Anthropic()
 messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Name three uses for Python.&quot;}]
 
 with client.messages.stream(
-    model=&quot;claude-sonnet-5&quot;,
+    model=&quot;claude-sonnet-5-5&quot;,
     max_tokens=1024,
     messages=messages,
 ) as stream:
@@ -109,7 +109,7 @@ with client.messages.stream(
     # after the loop, get the assembled message for your history
     final = stream.get_final_message()
 
-messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: final.content[0].text})
+messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;&quot;.join(b.text for b in final.content if b.type == &quot;text&quot;)})
 print(f&quot;\n[streamed reply was {final.usage.output_tokens} output tokens]&quot;)</code></pre>
     <p>
       <code>get_final_message()</code> hands back the complete response object, including the
@@ -134,14 +134,14 @@ def streaming_chat():
 
         print(&quot;Jarvis: &quot;, end=&quot;&quot;, flush=True)
         with client.messages.stream(
-            model=&quot;claude-sonnet-5&quot;,
+            model=&quot;claude-sonnet-5-5&quot;,
             max_tokens=1024,
             system=SYSTEM,
             messages=messages,
         ) as stream:
             for chunk in stream.text_stream:
                 print(chunk, end=&quot;&quot;, flush=True)
-            reply = stream.get_final_message().content[0].text
+            reply = &quot;&quot;.join(b.text for b in stream.get_final_message().content if b.type == &quot;text&quot;)
         print(&quot;\n&quot;)
 
         messages.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: reply})
@@ -164,7 +164,7 @@ if __name__ == &quot;__main__&quot;:
 client = anthropic.Anthropic()
 
 with client.messages.stream(
-    model=&quot;claude-sonnet-5&quot;,
+    model=&quot;claude-sonnet-5-5&quot;,
     max_tokens=2048,
     messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Plan a simple weekly meal prep.&quot;}],
 ) as stream:
@@ -185,7 +185,7 @@ import anthropic
 async def ask(question):
     client = anthropic.AsyncAnthropic()
     async with client.messages.stream(
-        model=&quot;claude-sonnet-5&quot;,
+        model=&quot;claude-sonnet-5-5&quot;,
         max_tokens=1024,
         messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: question}],
     ) as stream:
@@ -210,7 +210,7 @@ import anthropic
 client = anthropic.Anthropic()
 
 with client.messages.stream(
-    model=&quot;claude-sonnet-5&quot;, max_tokens=500,
+    model=&quot;claude-sonnet-5-5&quot;, max_tokens=500,
     messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Say hello in a friendly way.&quot;}],
 ) as stream:
     for text in stream.text_stream:
@@ -219,7 +219,7 @@ with client.messages.stream(
             time.sleep(0.005)      # a whisper of delay per character
 print()</code></pre><p>The trade-off: it looks charming but it is now slower than the model, and on a long reply the delay adds up. Most real assistants stream at the model's natural pace and skip the artificial slowdown. A nice touch for a personal tool, wrong for a productivity one.</p></details></div>
 
-    <div class="exercise"><span class="ex-label">Exercise 2</span><h3>Why does my stream arrive all at once?</h3><p>A learner's streaming code prints the whole reply in one burst instead of word by word. Here it is. What is wrong?</p><pre data-verify="skip"><code>with client.messages.stream(model=&quot;claude-sonnet-5&quot;, max_tokens=500,
+    <div class="exercise"><span class="ex-label">Exercise 2</span><h3>Why does my stream arrive all at once?</h3><p>A learner's streaming code prints the whole reply in one burst instead of word by word. Here it is. What is wrong?</p><pre data-verify="skip"><code>with client.messages.stream(model=&quot;claude-sonnet-5-5&quot;, max_tokens=500,
         messages=messages) as stream:
     for text in stream.text_stream:
         print(text, end=&quot;&quot;)</code></pre><details class="solution"><summary>Reveal solution</summary><p><code>flush=True</code> is missing. Python buffers standard output and only writes it when the buffer fills or the program ends, so all the chunks pile up and appear together. Add <code>flush=True</code> to the print and each chunk reaches the screen the instant it arrives.</p><p>This is the most common streaming bug there is, and it is invisible until you know to look for it. It is the same output-buffering behaviour from Lesson 28, biting in a new place.</p></details></div>

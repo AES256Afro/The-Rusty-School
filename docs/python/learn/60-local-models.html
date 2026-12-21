@@ -190,10 +190,10 @@ hard  / private=True  -&gt; local</code></pre>
         import anthropic
         client = anthropic.Anthropic()
         resp = client.messages.create(
-            model=&quot;claude-sonnet-5&quot;, max_tokens=1024,
+            model=&quot;claude-sonnet-5-5&quot;, max_tokens=1024,
             messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt}],
         )
-        return resp.content[0].text
+        return &quot;&quot;.join(b.text for b in resp.content if b.type == &quot;text&quot;)
 
     raise ValueError(f&quot;unknown backend: {backend}&quot;)
 

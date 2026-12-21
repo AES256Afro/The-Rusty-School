@@ -370,7 +370,7 @@ python -m pip install anthropic python-dotenv""")}
 client = anthropic.Anthropic()
 
 response = client.messages.create(
-    model="claude-opus-5",
+    model="claude-opus-5-5",
     max_tokens=1024,
     messages=[
         {"role": "user", "content": "In one sentence, what is Python good for?"},
@@ -386,7 +386,7 @@ for block in response.content:
     {table(
         ["Piece", "What it is"],
         [["<code>anthropic.Anthropic()</code>", "The client. Finds your key in the environment on its own"],
-         ["<code>model=\"claude-opus-5\"</code>", "Which model. Opus is the most capable; see the table below"],
+         ["<code>model=\"claude-opus-5-5\"</code>", "Which model. Opus is the most capable of the three; see the table below"],
          ["<code>max_tokens=1024</code>", "A hard ceiling on the reply length. Required. You pay for what comes back"],
          ["<code>messages=[...]</code>", "The conversation, as a list of role/content dicts"],
          ["<code>\"role\": \"user\"</code>", "Who is speaking: <code>user</code> is you, <code>assistant</code> is the model"],
@@ -396,12 +396,12 @@ for block in response.content:
     <h2>Choosing a model</h2>
     {table(
         ["Model id", "Best for", "Rough cost per 1M tokens (in / out)"],
-        [["<code>claude-opus-5</code>", "The hardest reasoning, coding, long tasks", "$5 / $25"],
-         ["<code>claude-sonnet-5</code>", "The everyday workhorse: fast, cheap, very capable", "$3 / $15"],
-         ["<code>claude-haiku-4-5</code>", "Simple, high-volume, latency-sensitive tasks", "$1 / $5"]],
+        [["<code>claude-opus-5-5</code>", "The hardest reasoning, coding, long tasks", "$4 / $20"],
+         ["<code>claude-sonnet-5-5</code>", "The everyday workhorse: fast, cheap, very capable", "$2 / $10"],
+         ["<code>claude-haiku-5-5</code>", "Simple, high-volume, latency-sensitive tasks", "$0.10 / $0.50"]],
     )}
     <p>
-      For most of your Jarvis, <code>claude-sonnet-5</code> is the right default: nearly the
+      For most of your Jarvis, <code>claude-sonnet-5-5</code> is the right default: nearly the
       capability of Opus at a fraction of the price and latency. Reach for Opus on genuinely
       hard problems, Haiku for cheap bulk classification. A million tokens is a lot of text, so
       a few dollars of credit goes further than you would think.
@@ -419,14 +419,14 @@ for block in response.content:
 client = anthropic.Anthropic()
 
 response = client.messages.create(
-    model="claude-sonnet-5",
+    model="claude-sonnet-5-5",
     max_tokens=1024,
     system="You are Jarvis, a concise and slightly witty assistant. "
            "Answer in at most two sentences. Never invent facts.",
     messages=[{"role": "user", "content": "Should I bring an umbrella?"}],
 )
 
-print(response.content[0].text)''',
+print("".join(b.text for b in response.content if b.type == "text"))''',
           run=False, verify="compile")}
     <p>
       The <code>system</code> parameter sets the assistant's standing instructions: its
@@ -442,11 +442,11 @@ client = anthropic.Anthropic()
 
 try:
     response = client.messages.create(
-        model="claude-sonnet-5",
+        model="claude-sonnet-5-5",
         max_tokens=1024,
         messages=[{"role": "user", "content": "Hello"}],
     )
-    print(response.content[0].text)
+    print("".join(b.text for b in response.content if b.type == "text"))
 except anthropic.AuthenticationError:
     print("Your API key is missing or wrong. Check ANTHROPIC_API_KEY.")
 except anthropic.RateLimitError:
@@ -474,14 +474,14 @@ load_dotenv()
 client = anthropic.Anthropic()
 
 response = client.messages.create(
-    model="claude-sonnet-5",
+    model="claude-sonnet-5-5",
     max_tokens=500,
     system="You are a patient teacher. Explain clearly, use one analogy, "
            "and check for the most common misconception at the end.",
     messages=[{"role": "user", "content": "Why is the sky blue?"}],
 )
 
-print(response.content[0].text)''', run=False, verify="compile")
+print("".join(b.text for b in response.content if b.type == "text"))''', run=False, verify="compile")
               + "<p>The moment this prints a real answer is the moment this stops being a course "
               "and starts being a thing you built.</p>")}
 
@@ -492,9 +492,9 @@ print(response.content[0].text)''', run=False, verify="compile")
 
 client = anthropic.Anthropic(api_key="sk-ant-api03-RealKey123")
 response = client.messages.create(
-    model="claude-sonnet-5", max_tokens=1024,
+    model="claude-sonnet-5-5", max_tokens=1024,
     messages=[{"role": "user", "content": input("Ask: ")}])
-print(response.content[0].text)''', run=False, verify="skip"),
+print("".join(b.text for b in response.content if b.type == "text"))''', run=False, verify="skip"),
               "<ol><li><strong>The key is hard-coded.</strong> The moment this is committed, the "
               "key is public and git history keeps it forever. Load it from the environment.</li>"
               "<li><strong>No <code>.gitignore</code> shown,</strong> so even the fix (a "
@@ -578,12 +578,12 @@ def chat():
 
         # 2. Send the WHOLE history and get a reply
         response = client.messages.create(
-            model="claude-sonnet-5",
+            model="claude-sonnet-5-5",
             max_tokens=1024,
             system=SYSTEM,
             messages=messages,
         )
-        reply = response.content[0].text
+        reply = "".join(b.text for b in response.content if b.type == "text")
 
         # 3. Add the assistant's turn to the history, so the next call remembers it
         messages.append({"role": "assistant", "content": reply})
@@ -722,10 +722,11 @@ def chat():
             print("Jarvis: Saved. Until next time.")
             break
         messages.append({"role": "user", "content": text})
-        reply = client.messages.create(
-            model="claude-sonnet-5", max_tokens=1024,
+        response = client.messages.create(
+            model="claude-sonnet-5-5", max_tokens=1024,
             system=SYSTEM, messages=messages,
-        ).content[0].text
+        )
+        reply = "".join(b.text for b in response.content if b.type == "text")
         messages.append({"role": "assistant", "content": reply})
         print(f"Jarvis: {reply}\\n")
 
@@ -781,7 +782,7 @@ _add(
 client = anthropic.Anthropic()
 
 with client.messages.stream(
-    model="claude-sonnet-5",
+    model="claude-sonnet-5-5",
     max_tokens=1024,
     messages=[{"role": "user", "content": "Tell me a two-line joke about Python."}],
 ) as stream:
@@ -814,7 +815,7 @@ client = anthropic.Anthropic()
 messages = [{"role": "user", "content": "Name three uses for Python."}]
 
 with client.messages.stream(
-    model="claude-sonnet-5",
+    model="claude-sonnet-5-5",
     max_tokens=1024,
     messages=messages,
 ) as stream:
@@ -825,7 +826,7 @@ with client.messages.stream(
     # after the loop, get the assembled message for your history
     final = stream.get_final_message()
 
-messages.append({"role": "assistant", "content": final.content[0].text})
+messages.append({"role": "assistant", "content": "".join(b.text for b in final.content if b.type == "text")})
 print(f"\\n[streamed reply was {final.usage.output_tokens} output tokens]")''',
           run=False, verify="compile")}
     <p>
@@ -851,14 +852,14 @@ def streaming_chat():
 
         print("Jarvis: ", end="", flush=True)
         with client.messages.stream(
-            model="claude-sonnet-5",
+            model="claude-sonnet-5-5",
             max_tokens=1024,
             system=SYSTEM,
             messages=messages,
         ) as stream:
             for chunk in stream.text_stream:
                 print(chunk, end="", flush=True)
-            reply = stream.get_final_message().content[0].text
+            reply = "".join(b.text for b in stream.get_final_message().content if b.type == "text")
         print("\\n")
 
         messages.append({"role": "assistant", "content": reply})
@@ -882,7 +883,7 @@ if __name__ == "__main__":
 client = anthropic.Anthropic()
 
 with client.messages.stream(
-    model="claude-sonnet-5",
+    model="claude-sonnet-5-5",
     max_tokens=2048,
     messages=[{"role": "user", "content": "Plan a simple weekly meal prep."}],
 ) as stream:
@@ -904,7 +905,7 @@ import anthropic
 async def ask(question):
     client = anthropic.AsyncAnthropic()
     async with client.messages.stream(
-        model="claude-sonnet-5",
+        model="claude-sonnet-5-5",
         max_tokens=1024,
         messages=[{"role": "user", "content": question}],
     ) as stream:
@@ -938,7 +939,7 @@ import anthropic
 client = anthropic.Anthropic()
 
 with client.messages.stream(
-    model="claude-sonnet-5", max_tokens=500,
+    model="claude-sonnet-5-5", max_tokens=500,
     messages=[{"role": "user", "content": "Say hello in a friendly way."}],
 ) as stream:
     for text in stream.text_stream:
@@ -954,7 +955,7 @@ print()''', run=False, verify="compile")
     {exercise(2, "Why does my stream arrive all at once?",
               "<p>A learner's streaming code prints the whole reply in one burst instead of word "
               "by word. Here it is. What is wrong?</p>"
-              + code('''with client.messages.stream(model="claude-sonnet-5", max_tokens=500,
+              + code('''with client.messages.stream(model="claude-sonnet-5-5", max_tokens=500,
         messages=messages) as stream:
     for text in stream.text_stream:
         print(text, end="")''', run=False, verify="skip"),
@@ -1081,7 +1082,7 @@ def ask_with_tools(question):
 
     while True:
         response = client.messages.create(
-            model="claude-sonnet-5",
+            model="claude-sonnet-5-5",
             max_tokens=1024,
             tools=TOOLS,
             messages=messages,
@@ -1089,7 +1090,7 @@ def ask_with_tools(question):
 
         # If the model is done (not asking for a tool), we have our answer
         if response.stop_reason != "tool_use":
-            return response.content[0].text
+            return "".join(b.text for b in response.content if b.type == "text")
 
         # Append the model's turn (which contains the tool request)
         messages.append({"role": "assistant", "content": response.content})
@@ -1276,8 +1277,8 @@ def ask_about_document(document_text, question):
     """Answer a question using a document pasted straight into the prompt."""
     import anthropic                      # imported here so the demo line below runs
     client = anthropic.Anthropic()
-    return client.messages.create(
-        model="claude-sonnet-5",
+    response = client.messages.create(
+        model="claude-sonnet-5-5",
         max_tokens=1024,
         system="Answer using ONLY the provided document. If the answer is not "
                "in it, say so plainly. Do not use outside knowledge.",
@@ -1285,7 +1286,8 @@ def ask_about_document(document_text, question):
             "role": "user",
             "content": f"Document:\\n\\n{document_text}\\n\\n---\\n\\nQuestion: {question}",
         }],
-    ).content[0].text
+    )
+    return "".join(b.text for b in response.content if b.type == "text")
 
 
 # notes = Path("meeting_notes.txt").read_text(encoding="utf-8")
@@ -1873,10 +1875,10 @@ hard  / private=True  -> local""")}
         import anthropic
         client = anthropic.Anthropic()
         resp = client.messages.create(
-            model="claude-sonnet-5", max_tokens=1024,
+            model="claude-sonnet-5-5", max_tokens=1024,
             messages=[{"role": "user", "content": prompt}],
         )
-        return resp.content[0].text
+        return "".join(b.text for b in resp.content if b.type == "text")
 
     raise ValueError(f"unknown backend: {backend}")
 
@@ -1963,7 +1965,7 @@ import os
 load_dotenv()
 
 API_KEY = os.environ.get("ANTHROPIC_API_KEY")
-MODEL = "claude-sonnet-5"          # the everyday workhorse (Lesson 54)
+MODEL = "claude-sonnet-5-5"        # the everyday workhorse (Lesson 54)
 MAX_TOKENS = 1024
 
 PERSONA = (
@@ -2111,7 +2113,7 @@ def get_reply(client, messages):
         # If it did not ask for a tool, this turn is done
         if response.stop_reason != "tool_use":
             print()
-            return response.content[0].text if response.content else ""
+            return "".join(b.text for b in response.content if b.type == "text")
 
         # Otherwise: record the request, run the tools, feed results back, loop
         messages.append({"role": "assistant", "content": response.content})
@@ -2273,7 +2275,7 @@ client = anthropic.Anthropic()
 
 # The API's own counter is the only accurate one. Do NOT use tiktoken (Lesson 53).
 result = client.messages.count_tokens(
-    model="claude-sonnet-5",
+    model="claude-sonnet-5-5",
     system="You are a helpful assistant.",
     messages=[{"role": "user", "content": "Summarise the history of Python."}],
 )
@@ -2281,7 +2283,7 @@ result = client.messages.count_tokens(
 print(f"This request will send {result.input_tokens} input tokens")
 
 # estimate the cost yourself (prices per million tokens)
-PRICE_IN = 3.00 / 1_000_000       # sonnet-5 input, per token
+PRICE_IN = 2.00 / 1_000_000       # sonnet-5-5 input, per token
 estimated = result.input_tokens * PRICE_IN
 print(f"Input cost: about ${estimated:.6f}")''',
           run=False, verify="compile")}
@@ -2292,8 +2294,8 @@ print(f"Input cost: about ${estimated:.6f}")''',
 def report_cost(response):
     """Turn a response's usage into a rough cost, using per-million prices."""
     usage = response.usage
-    price_in = 3.00 / 1_000_000        # sonnet-5, adjust for your model
-    price_out = 15.00 / 1_000_000
+    price_in = 2.00 / 1_000_000        # sonnet-5-5, adjust for your model
+    price_out = 10.00 / 1_000_000
     cost = usage.input_tokens * price_in + usage.output_tokens * price_out
     return (f"{usage.input_tokens} in + {usage.output_tokens} out "
             f"= about ${cost:.6f}")
@@ -2307,7 +2309,7 @@ print("usage.input_tokens and usage.output_tokens are on every response. Log the
     <h3>The levers that actually reduce cost</h3>
     {table(
         ["Lever", "Effect", "From"],
-        [["Use a cheaper model where it suffices", "Haiku or Sonnet instead of Opus is often 5x cheaper", "Lesson 54"],
+        [["Use a cheaper model where it suffices", "Sonnet costs half of Opus; Haiku costs a fortieth", "Lesson 54"],
          ["Trim or summarise history", "Stops the quadratic blow-up of long chats", "Lesson 55"],
          ["Set a sensible <code>max_tokens</code>", "You are billed for output; do not leave the ceiling absurdly high", "Lesson 54"],
          ["Prompt caching", "Re-reading an unchanged prefix costs a fraction; big win for long system prompts", "provider feature"],
@@ -2453,8 +2455,8 @@ from pathlib import Path
 SPEND_FILE = Path("jarvis_spend.json")
 DAILY_LIMIT = 1.00      # dollars; set it low while you experiment
 
-PRICE_IN = 3.00 / 1_000_000
-PRICE_OUT = 15.00 / 1_000_000
+PRICE_IN = 2.00 / 1_000_000
+PRICE_OUT = 10.00 / 1_000_000
 
 
 def load_spend():

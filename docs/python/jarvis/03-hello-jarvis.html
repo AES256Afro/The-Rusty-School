@@ -73,7 +73,7 @@
 client = anthropic.Anthropic()
 
 response = client.messages.create(
-    model=&quot;claude-haiku-4-5&quot;,
+    model=&quot;claude-haiku-5-5&quot;,
     max_tokens=300,
     messages=[
         {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;In one sentence, what is Python?&quot;}
@@ -110,7 +110,7 @@ own. Make it once and reuse it; it holds a connection pool.</p>
 <p>The actual request. Everything else in this build is this call with more arguments.
 It sends your message off and waits for the whole reply to come back.</p>
 
-<h3><code>model="claude-haiku-4-5"</code></h3>
+<h3><code>model="claude-haiku-5-5"</code></h3>
 
 <p>Which model answers. One string, and the only thing you change to trade cost for
 capability. Chapter 1 has the table.</p>
@@ -146,7 +146,7 @@ text, a request to use a tool (chapter 8), and others. So you check each block's
 client = anthropic.Anthropic()
 
 response = client.messages.create(
-    model=&quot;claude-haiku-4-5&quot;,
+    model=&quot;claude-haiku-5-5&quot;,
     max_tokens=300,
     messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Say hello in exactly three words.&quot;}],
 )
@@ -163,7 +163,7 @@ for block in response.content:
 
 <p>Output looks roughly like this (your numbers will differ slightly):</p>
 
-<pre class="out"><code class="nohl">model used : claude-haiku-4-5
+<pre class="out"><code class="nohl">model used : claude-haiku-5-5
 why stopped: end_turn
 tokens in  : 16
 tokens out : 8
@@ -180,18 +180,18 @@ chapter 8:</p>
 <p>You now have real token counts, so you can compute what that call actually cost. This
 function is one you will reuse in chapter 12:</p>
 
-<pre class="run" data-verify="run"><code>def cost_of(tokens_in, tokens_out, price_in=1.00, price_out=5.00):
+<pre class="run" data-verify="run"><code>def cost_of(tokens_in, tokens_out, price_in=0.10, price_out=0.50):
     &quot;&quot;&quot;Dollar cost of one call. Prices are per million tokens.&quot;&quot;&quot;
     return (tokens_in / 1_000_000) * price_in + (tokens_out / 1_000_000) * price_out
 
 
 # the numbers printed above
-print(f&quot;that call cost ${cost_of(16, 8):.6f}&quot;)
+print(f&quot;that call cost ${cost_of(16, 8):.7f}&quot;)
 print(f&quot;a thousand like it: ${cost_of(16, 8) * 1000:.4f}&quot;)</code></pre>
-<pre class="out"><code class="nohl">that call cost $0.000056
-a thousand like it: $0.0560</code></pre>
+<pre class="out"><code class="nohl">that call cost $0.0000056
+a thousand like it: $0.0056</code></pre>
 
-<p>Five and a half cents for a thousand short exchanges. This is why the honest answer to
+<p>Half a cent for a thousand short exchanges. This is why the honest answer to
 "can I afford to learn this?" is yes.</p>
 
 <h2>If it went wrong</h2>

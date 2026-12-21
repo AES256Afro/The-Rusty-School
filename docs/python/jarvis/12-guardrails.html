@@ -74,15 +74,15 @@ from datetime import date
 from pathlib import Path
 
 PRICES = {
-    &quot;claude-haiku-4-5&quot;: (1.00, 5.00),
-    &quot;claude-sonnet-5&quot;: (3.00, 15.00),
-    &quot;claude-opus-5&quot;: (5.00, 25.00),
+    &quot;claude-haiku-5-5&quot;: (0.10, 0.50),
+    &quot;claude-sonnet-5-5&quot;: (2.00, 10.00),
+    &quot;claude-opus-5-5&quot;: (4.00, 20.00),
 }
 
 
 def cost_of(model, tokens_in, tokens_out):
     &quot;&quot;&quot;Dollars for one call. Unknown models are priced as the dearest we know.&quot;&quot;&quot;
-    price_in, price_out = PRICES.get(model, (5.00, 25.00))
+    price_in, price_out = PRICES.get(model, (4.00, 20.00))
     return (tokens_in / 1_000_000) * price_in + (tokens_out / 1_000_000) * price_out
 
 
@@ -115,11 +115,11 @@ class SpendTracker:
         return max(0.0, self.limit - self.spent)
 
 
-t = SpendTracker(limit_usd=0.05, path=&quot;demo-spend.json&quot;, today=date(2026, 8, 17))
-print(f&quot;one call costs ${cost_of(&quot;claude-haiku-4-5&quot;, 600, 300):.5f}&quot;)
+t = SpendTracker(limit_usd=0.005, path=&quot;demo-spend.json&quot;, today=date(2026, 8, 17))
+print(f&quot;one call costs ${cost_of(&quot;claude-haiku-5-5&quot;, 600, 300):.5f}&quot;)
 
 for i in range(1, 30):
-    c = cost_of(&quot;claude-haiku-4-5&quot;, 600, 300)
+    c = cost_of(&quot;claude-haiku-5-5&quot;, 600, 300)
     if t.would_exceed(c):
         print(f&quot;stopped at call {i}: ${t.spent:.4f} spent, limit ${t.limit}&quot;)
         break
@@ -127,9 +127,9 @@ for i in range(1, 30):
 
 print(f&quot;remaining: ${t.remaining():.4f}&quot;)
 Path(&quot;demo-spend.json&quot;).unlink()</code></pre>
-<pre class="out"><code class="nohl">one call costs $0.00210
-stopped at call 24: $0.0483 spent, limit $0.05
-remaining: $0.0017</code></pre>
+<pre class="out"><code class="nohl">one call costs $0.00021
+stopped at call 24: $0.0048 spent, limit $0.005
+remaining: $0.0002</code></pre>
 
 <p>Read what that actually does. Before each call it estimates the cost, asks whether that
 would break the limit, and refuses if so. The number lives in a file, so the cap survives
@@ -164,10 +164,10 @@ def estimate_worst_case(input_tokens, max_tokens, price_in, price_out):
     return (input_tokens / 1_000_000) * price_in + (max_tokens / 1_000_000) * price_out
 
 
-print(f&quot;${estimate_worst_case(1200, 1000, 1.00, 5.00):.5f} worst case&quot;)
-print(f&quot;${estimate_worst_case(1200, 1000, 5.00, 25.00):.5f} on the big model&quot;)</code></pre>
-<pre class="out"><code class="nohl">$0.00620 worst case
-$0.03100 on the big model</code></pre>
+print(f&quot;${estimate_worst_case(1200, 1000, 0.10, 0.50):.5f} worst case&quot;)
+print(f&quot;${estimate_worst_case(1200, 1000, 4.00, 20.00):.5f} on the big model&quot;)</code></pre>
+<pre class="out"><code class="nohl">$0.00062 worst case
+$0.02480 on the big model</code></pre>
 
 <div class="callout warn">
   <span class="co-title">🔢 Do not use a tokenizer from somewhere else</span>
