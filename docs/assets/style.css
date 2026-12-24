@@ -789,6 +789,10 @@ hr.soft { border: none; border-top: 1px solid var(--border); margin: 34px 0; }
   border-radius: var(--radius-sm); color: var(--text);
   font: inherit; font-size: 1rem; padding: 10px 13px;
 }
+/* --code-bg stays dark in light mode, where --text is dark too, so the
+   field takes a light surface there. */
+[data-theme="light"] .cert-input { background: var(--surface-2); }
+.cert-input::placeholder { color: var(--text-muted); }
 .cert-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
 .cert-chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .cert-progress { display: grid; gap: 14px; margin: 14px 0 4px; }

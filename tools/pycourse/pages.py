@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 
 from .kit import SCHOOL, SITE, callout, code, esc, link, page, repl, table, term, voice
+from .workshop_data import PROJECTS
 
 NL = chr(10)
 
@@ -13,6 +14,7 @@ NL = chr(10)
 # ------------------------------------------------------------------ home
 def home(lessons: list[dict]) -> str:
     lesson_count = len(lessons)
+    project_count = len(PROJECTS)
     body = f"""
   <section class="hero">
     <div class="container hero-grid">
@@ -33,7 +35,7 @@ def home(lessons: list[dict]) -> str:
         <div class="pill-stat">
           <div class="stat"><span class="n">{lesson_count}</span><span class="l">lessons</span></div>
           <div class="stat"><span class="n">7</span><span class="l">levels</span></div>
-          <div class="stat"><span class="n">12</span><span class="l">build-it projects</span></div>
+          <div class="stat"><span class="n">{project_count}</span><span class="l">build-it projects</span></div>
           <div class="stat"><span class="n">100%</span><span class="l">free &amp; open</span></div>
         </div>
         <p class="impact-banner">
@@ -189,9 +191,9 @@ Today you are dangerous.""")}
         </a>
         <a class="card" href="build/index.html">
           <span class="badge build">The Workshop</span>
-          <h3>🔨 Twelve real projects</h3>
-          <p>Built from a spec, not a script: a dice game, a password vault, a Markdown
-          blog engine, a Discord-style bot, and more.</p>
+          <h3>🔨 {project_count} real projects</h3>
+          <p>Built from a spec, not a script: a guessing game, a password generator, a
+          Markdown converter, a weather CLI, and more.</p>
         </a>
       </div>
     </div>
