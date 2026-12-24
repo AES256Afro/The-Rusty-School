@@ -193,8 +193,11 @@
   font-size: 0.92rem;
   line-height: 1.55;
   tab-size: 4;
-  background: var(--code-bg, var(--surface));
-  color: var(--text);
+  /* --code-bg is dark in both themes, so the text takes the fixed light
+     color of the campus code blocks (pre code, .pg-editor) and not
+     --text, which turns dark in light mode. */
+  background: var(--code-bg, #14100d);
+  color: #e8ddd0;
 }
 .console-editor:focus { outline: 2px solid var(--bridge-blue); outline-offset: -2px; }
 
@@ -238,7 +241,7 @@
   padding: 12px;
   border-radius: 8px;
   background: var(--code-bg, #1a1a1a);
-  color: var(--text);
+  color: #e8ddd0;
   font-size: 0.85rem;
   overflow-x: auto;
   white-space: pre-wrap;
