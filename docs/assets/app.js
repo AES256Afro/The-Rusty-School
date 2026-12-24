@@ -44,7 +44,8 @@
     // Some pages already ship a hard-coded link (workshop pages link to
     // "index.html" relatively), so match on the rendered label rather than
     // on any particular href spelling.
-    const navLabels = [...nav.querySelectorAll("a")].map((a) => a.textContent.trim());
+    // 404.html has no nav.
+    const navLabels = nav ? [...nav.querySelectorAll("a")].map((a) => a.textContent.trim()) : [];
     if (nav && !navLabels.includes("Build")) {
       const build = document.createElement("a");
       build.href = prefix + "build/index.html";
@@ -74,8 +75,10 @@
       nav.insertBefore(acct, nav.querySelector(".theme-toggle"));
     }
     // The Bridge: campus-level, so it is linked from every page of both
-    // schools rather than living inside one of them.
-    if (nav && !nav.querySelector('a[href*="bridge/"]')) {
+    // schools rather than living inside one of them. Its own pages already
+    // link to it as "index.html" or "../index.html", so compare the resolved
+    // path and not the href text.
+    if (nav && ![...nav.querySelectorAll("a")].some((a) => a.pathname.includes("/bridge/"))) {
       const br = document.createElement("a");
       br.href = prefix + "bridge/index.html";
       br.textContent = "🖖 The Bridge";
@@ -107,7 +110,8 @@
       li.innerHTML = '<a href="' + prefix + 'glossary.html">Glossary</a>';
       footList.appendChild(li);
     }
-    if (footList && !footList.querySelector('a[href$="privacy.html"]')) {
+    // Bridge pages carry their Privacy link in the second footer column.
+    if (footList && !document.querySelector('.site-footer a[href$="privacy.html"]')) {
       const li = document.createElement("li");
       li.innerHTML = '<a href="' + prefix + 'privacy.html">Privacy</a>';
       footList.appendChild(li);
