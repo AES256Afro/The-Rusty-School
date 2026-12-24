@@ -40,9 +40,7 @@
     }
     // Account link in the nav and Privacy link in the footer are injected
     // here so all thirty-odd static pages pick them up from one place.
-    const inSubfolder = location.pathname.includes("/learn/") ||
-                        location.pathname.includes("/build/");
-    const prefix = inSubfolder ? "../" : "";
+    const prefix = pathPrefix();
     // Some pages already ship a hard-coded link (workshop pages link to
     // "index.html" relatively), so match on the rendered label rather than
     // on any particular href spelling.
@@ -376,9 +374,21 @@
     dojoTotal: DOJO_TOTAL,
   };
 
+  // Every page loads this file by the relative path that is right for its
+  // own depth: "assets/app.js" at the campus root, "../assets/app.js" in
+  // learn/ and build/, "../../assets/app.js" on a Bridge mission. So the
+  // script tag already holds the way back to the root. Testing the URL for
+  // a list of folder names did this job before and missed bridge/, which
+  // sent those pages to bridge/assets/search.js and the 404 page.
+  // document.currentScript is only set while this file first runs, so it
+  // is read here and not inside pathPrefix().
+  const CAMPUS_ROOT = (function () {
+    const me = document.currentScript;
+    const m = me && /^(.*)assets\/app\.js([?#].*)?$/.exec(me.getAttribute("src") || "");
+    return m ? m[1] : "";
+  })();
   function pathPrefix() {
-    return (location.pathname.includes("/learn/") ||
-            location.pathname.includes("/build/")) ? "../" : "";
+    return CAMPUS_ROOT;
   }
   function lessonsOfLevel(n) {
     return LESSONS.filter((l) => l.level === n);
@@ -916,9 +926,7 @@
     if (!btn) return;
     const lessonId = btn.dataset.lesson;
 
-    const inSubfolder = location.pathname.includes("/learn/") ||
-                        location.pathname.includes("/build/");
-    const src = (inSubfolder ? "../" : "") + "assets/lesson-quizzes.js";
+    const src = pathPrefix() + "assets/lesson-quizzes.js";
 
     loadScriptOnce(src)
       .then(() => {
