@@ -40,9 +40,7 @@
     }
     // Account link in the nav and Privacy link in the footer are injected
     // here so all thirty-odd static pages pick them up from one place.
-    const inSubfolder = location.pathname.includes("/learn/") ||
-                        location.pathname.includes("/build/");
-    const prefix = inSubfolder ? "../" : "";
+    const prefix = pathPrefix();
     // Some pages already ship a hard-coded link (workshop pages link to
     // "index.html" relatively), so match on the rendered label rather than
     // on any particular href spelling.
@@ -928,9 +926,7 @@
     if (!btn) return;
     const lessonId = btn.dataset.lesson;
 
-    const inSubfolder = location.pathname.includes("/learn/") ||
-                        location.pathname.includes("/build/");
-    const src = (inSubfolder ? "../" : "") + "assets/lesson-quizzes.js";
+    const src = pathPrefix() + "assets/lesson-quizzes.js";
 
     loadScriptOnce(src)
       .then(() => {
