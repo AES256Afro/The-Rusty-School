@@ -25,6 +25,7 @@
 
   const KIND_ICON = { lesson: "📖", project: "🔨", puzzles: "🧩", page: "📄" };
   const SCHOOL_ICON = { rust: "🦀", python: "🐍", bridge: "🖖" };
+  const SCHOOL_NAME = { rust: "Rusty School", python: "Python School", bridge: "The Bridge" };
 
   let index = null;
   let loading = null;
@@ -186,7 +187,7 @@
       const meta = document.createElement("span");
       meta.className = "cs-meta";
       meta.textContent = (SCHOOL_ICON[p.s] || "") + " " +
-        (p.s === "python" ? "Python School" : "Rusty School") +
+        (SCHOOL_NAME[p.s] || "Rusty School") +
         (p.l ? " · " + p.l : "");
       const desc = document.createElement("span");
       desc.className = "cs-desc";
