@@ -44,7 +44,8 @@
     // Some pages already ship a hard-coded link (workshop pages link to
     // "index.html" relatively), so match on the rendered label rather than
     // on any particular href spelling.
-    const navLabels = [...nav.querySelectorAll("a")].map((a) => a.textContent.trim());
+    // 404.html has no nav.
+    const navLabels = nav ? [...nav.querySelectorAll("a")].map((a) => a.textContent.trim()) : [];
     if (nav && !navLabels.includes("Build")) {
       const build = document.createElement("a");
       build.href = prefix + "build/index.html";
